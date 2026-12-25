@@ -1,31 +1,32 @@
-set $mod            Mod4
-set $term           alacritty
-set $fileManager    dolphin
-set $browser        librewolf-bin
-set $officeSoftware libreoffice-bin
-set $textEditor     alacritty -e vim
-set $volumeMixer    pavucontrol-qt
+set $mod         Mod4
+set $term        alacritty
+set $fileManager dolphin
+set $browser     librewolf-bin
+#set $officeSoftware libreoffice-bin
+set $textEditor  emacs
+set $volumeMixer pavucontrol-qt
 # or exshelmsg -l volmixer?
-set $settingsApp    better-control
+set $settingsApp better-control
 # or exshelmsg -l settingsmenu?
-set $taskManager    alacritty -e btop
-set $menu           pkill fuzzel || fuzzel
+set $taskManager alacritty -e btop
+set $menu        pkill fuzzel || fuzzel
 # or exshelmsg -t launchertoggle?
-set $wallpaper      /home/a/Pictures/Wallpapers/random_wallpaper.png
-set $lock           swaylock -KFtLei $wallpaper
-# or exshelmsg -t lock
-set $scripts        ~/.config/sway/scripts
+set $wallpaper   /home/a/Pictures/Wallpapers/wallp1.jpg
 
-set $center  floating enable, move position center
-set $popup   floating enable, resize set 45 ppt 45 ppt, move position center
-set $big     floating enable, resize set 60 ppt 65 ppt, move position center
+set $lock        swaylock -KfFtLei $wallpaper
+# or exshelmsg -t lock
+set $scripts     ~/.config/sway/scripts
+
+set $center floating enable, move position center
+set $popup  floating enable, resize set 45 ppt 45 ppt, move position center
+set $big    floating enable, resize set 60 ppt 65 ppt, move position center
 
 exec gnome-keyring-daemon --start --components=secrets
 exec swaync
 # or exshel nc plugin
 # hypridle: edit hypridle.conf so it calls swaylock / `swaymsg "output * power off"`
 # instead of hyprlock / hyprctl.
-exec hypridle
+#exec hypridle
 # swayosd: volume/brightness popups (see media keys below)
 #exec swayosd-server
 # exshel osd plugin
@@ -34,12 +35,11 @@ exec wl-paste --type text  --watch cliphist store
 exec wl-paste --type image --watch cliphist store
 #exec /usr/libexec/hyprpolkitagent
 exec QT_STYLE_OVERRIDE=Breeze /usr/libexec/polkit-kde-authentication-agent-1
- exec swayidle -w \
+exec swayidle -w \
           timeout 300 '$lock' \
           timeout 330 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+          timeout 331 'loginctl suspend' \
           before-sleep '$lock'
-
-
 
 # later: swaybar_command exshel -b bar.so -c bar.jsonc
 bar {
@@ -51,7 +51,7 @@ bar {
 # so this keeps you from ending up with a black screen.
 output * bg #101418 solid_color
 output * bg $wallpaper fill
-output * adaptive_sync off
+output * adaptive_sync on
 
 # Tearing needs BOTH this and a per-window allow_tearing (rules below), and only
 # applies to fullscreen windows.
@@ -69,22 +69,26 @@ seat seat0 xcursor_theme BreezeX-Black 26
 # ------------------------------------------------------------
 #font pango:sans-serif 10
 font monospace 10
-
+smart_borders on
+smart_gaps on
+#
 gaps inner 4
 gaps outer 5
-default_border pixel 1
-focus_on_window_activation focus
+#default_border pixel 1
+#focus_on_window_activation focus
+#
+##                         border     background  text     indicator  child_border
+#client.focused            #42474e77  #42474e     #e0e2e8  #42474e77  #42474e77
+#client.focused_inactive   #181c2033  #181c20     #c2c7cf  #181c2033  #181c2033
+#client.unfocused          #181c2033  #181c20     #8c9199  #181c2033  #181c2033
+#client.urgent             #ffb4ab    #ffb4ab     #690005  #ffb4ab    #ffb4ab
+#
+##`--------------------------------------------
+#
+corner_radius 0
+#corner_radius 18 
 
-#                         border     background  text     indicator  child_border
-client.focused            #42474e77  #42474e     #e0e2e8  #42474e77  #42474e77
-client.focused_inactive   #181c2033  #181c20     #c2c7cf  #181c2033  #181c2033
-client.unfocused          #181c2033  #181c20     #8c9199  #181c2033  #181c2033
-client.urgent             #ffb4ab    #ffb4ab     #690005  #ffb4ab    #ffb4ab
-
-#`--------------------------------------------
-
-corner_radius 18
-
+#
 blur enable
 blur_xray enable
 blur_passes 3
@@ -92,15 +96,16 @@ blur_radius 10
 blur_brightness 1.0
 blur_noise 0.05
 blur_contrast 0.89
-
+#
 shadows enable
 shadow_blur_radius 20
 shadow_offset 0 2
 shadow_color #00000020
-
+#
 default_dim_inactive 0.05
-
-animation_duration_ms 250
+#
+#animation_duration_ms 250
+animation_duration_ms 0
 
 # Blur/rounding/shadow for layer-shell surfaces. Namespaces: see
 #   swaymsg -t get_outputs | jq '.[].layer_shell_surfaces[].namespace'
@@ -170,52 +175,52 @@ bindgesture swipe:4:right workspace prev_on_output
 
 #   `app_id` matches native Wayland windows, `class` matches XWayland ones.
 # Dialogs (title matches work for both Wayland and XWayland)
-for_window [title="^(Open File)(.*)$"]            $center
-for_window [title="^(Select a File)(.*)$"]        $center
-for_window [title="^(Select what to share)(.*)$"] $center
-for_window [title="^(Choose wallpaper)(.*)$"]     $big
-for_window [title="^(Open Folder)(.*)$"]          $center
-for_window [title="^(Save As)(.*)$"]              $center
-for_window [title="^(Library)(.*)$"]              $center
-for_window [title="^(File Upload)(.*)$"]          $center
-for_window [title="(.*)(wants to save)$"]         $center
-for_window [title="(.*)(wants to open)$"]         $center
-for_window [title="^(Copying)(.*)(Dolphin)$"]     $center
+for_window [title="^(Open File)(.*)$"]                   $center
+for_window [title="^(Select a File)(.*)$"]               $center
+for_window [title="^(Select what to share)(.*)$"]        $center
+for_window [title="^(Choose wallpaper)(.*)$"]            $big
+for_window [title="^(Open Folder)(.*)$"]                 $center
+for_window [title="^(Save As)(.*)$"]                     $center
+#for_window [title="^(Library)(.*)$"]                    $center
+for_window [title="^(File Upload)(.*)$"]                 $center
+for_window [title="(.*)(wants to save)$"]                $center
+for_window [title="(.*)(wants to open)$"]                $center
+for_window [title="^(Copying)(.*)(Dolphin)$"]            $center
 for_window [app_id="librewolf" title="^(Opening )(.*)$"] $center
 for_window [class="librewolf"  title="^(Opening )(.*)$"] $center
 
 # Small utility apps
-for_window [app_id="^pavucontrol-qt$"]               $popup
-for_window [class="^pavucontrol-qt$"]                $popup
-for_window [app_id="^org\.pulseaudio\.pavucontrol$"] $popup
-for_window [class="^pavucontrol$"]                   $popup
-for_window [app_id="^nm-connection-editor$"]         $popup
-for_window [class="^nm-connection-editor$"]          $popup
-for_window [app_id="^Zotero$"]                       floating enable, resize set 45 ppt 45 ppt
-for_window [class="^Zotero$"]                        floating enable, resize set 45 ppt 45 ppt
-for_window [app_id="^blueberry\.py$"]                floating enable
-for_window [class="^blueberry\.py$"]                 floating enable
-for_window [app_id="^guifetch$"]                     floating enable
-for_window [class="^guifetch$"]                      floating enable
-for_window [app_id=".*plasmawindowed.*"]             floating enable
-for_window [class=".*plasmawindowed.*"]              floating enable
-for_window [app_id="^kcm_.*"]                        floating enable
-for_window [class="^kcm_.*"]                         floating enable
-for_window [app_id=".*bluedevilwizard"]              floating enable
-for_window [class=".*bluedevilwizard"]               floating enable
+for_window [app_id="^pavucontrol-qt$"]                               $popup
+for_window [class="^pavucontrol-qt$"]                                $popup
+for_window [app_id="^org\.pulseaudio\.pavucontrol$"]                 $popup
+for_window [class="^pavucontrol$"]                                   $popup
+for_window [app_id="^nm-connection-editor$"]                         $popup
+for_window [class="^nm-connection-editor$"]                          $popup
+for_window [app_id="^Zotero$"]                                       floating enable, resize set 45 ppt 45 ppt
+for_window [class="^Zotero$"]                                        floating enable, resize set 45 ppt 45 ppt
+for_window [app_id="^blueberry\.py$"]                                floating enable
+for_window [class="^blueberry\.py$"]                                 floating enable
+for_window [app_id="^guifetch$"]                                     floating enable
+for_window [class="^guifetch$"]                                      floating enable
+for_window [app_id=".*plasmawindowed.*"]                             floating enable
+for_window [class=".*plasmawindowed.*"]                              floating enable
+for_window [app_id="^kcm_.*"]                                        floating enable
+for_window [class="^kcm_.*"]                                         floating enable
+for_window [app_id=".*bluedevilwizard"]                              floating enable
+for_window [class=".*bluedevilwizard"]                               floating enable
 for_window [app_id="^org\.freedesktop\.impl\.portal\.desktop\.kde$"] $big
 for_window [class="^org\.freedesktop\.impl\.portal\.desktop\.kde$"]  $big
 
 # KDE icon-change helper: float it and shove it off-screen
-for_window [app_id="^plasma-changeicons$"] floating enable, move position 999999 999999
-for_window [class="^plasma-changeicons$"]  floating enable, move position 999999 999999
+#for_window [app_id="^plasma-changeicons$"] floating enable, move position 999999 999999
+#for_window [class="^plasma-changeicons$"]  floating enable, move position 999999 999999
 
 # Warp: keep it tiled
 for_window [app_id="^dev\.warp\.Warp$"] floating disable
 for_window [class="^dev\.warp\.Warp$"]  floating disable
 
-# Picture-in-Picture: small, pinned, bottom-right  (73%/70% ≈ the old monitor_w*0.73 / monitor_h*0.72)
-for_window [title="^([Pp]icture[-\s]?[Ii]n[-\s]?[Pp]icture)(.*)$"] floating enable, sticky enable, resize set 25 ppt 25 ppt, move position 73 ppt 70 ppt
+# Picture-in-Picture: small, pinned, bottom-right
+for_window [title="^([Pp]icture[-\s]?[Ii]n[-\s]?[Pp]icture)(.*)$"] floating enable, sticky enable, focus tiling, resize set 35 ppt 35 ppt, move position 63 ppt 60 ppt
 
 # Screen-share indicator: pinned, parked near the bottom centre
 for_window [title=".*is sharing (a window|your screen).*"] floating enable, sticky enable, move position 38 ppt 94 ppt
@@ -230,7 +235,7 @@ for_window [class="^steam_app.*"]  allow_tearing yes
 
 # No shadows on tiled windows. (Evaluated when a window opens, so the float-toggle
 # bind below flips shadows along with it to keep them in sync.)
-for_window [tiling] shadows disable
+#for_window [tiling] shadows disable
 
 for_window [app_id="org\.ladybird\.Ladybird"] corner_radius 0
 for_window [class="org\.ladybird\.Ladybird"] corner_radius 0
@@ -245,11 +250,12 @@ bindsym $mod+Return            exec $term
 #bindsym Ctrl+Mod1+t            exec $term
 bindsym $mod+e                 exec $fileManager
 #bindsym $mod+w                 exec $browser
-bindsym $mod+x                 exec $textEditor
+#bindsym $mod+x                 exec $textEditor
+bindsym $mod+x exec e=$(fuzzel --dmenu -p "calc: " < /dev/null) && [ -n "$e" ] && r=$(printf '%s\n' "$e" | bc -l | sed '/\./ s/\.\{0,1\}0\{1,\}$//') && printf '%s\n' "$r" | fuzzel --dmenu -p "= " >/dev/null && printf '%s' "$r" | wl-copy
 #bindsym $mod+i                 exec $settingsApp
 bindsym Ctrl+$mod+v            exec $volumeMixer
 bindsym Ctrl+Shift+Escape      exec $taskManager
-bindsym Ctrl+$mod+Shift+Mod1+w exec $officeSoftware
+#bindsym Ctrl+$mod+Shift+Mod1+w exec $officeSoftware what??
 bindsym $mod+n                 exec swaync-client -t
 
 # Window groups
@@ -413,6 +419,8 @@ bindsym Ctrl+$mod+Mod1+Right focus output right
 
 # ---- Utilities --------------------------------------------------
 bindsym $mod+c exec pkill fuzzel || cliphist list | fuzzel --match-mode fzf --dmenu | cliphist decode | wl-copy
+#bindsym $mod+c exec 'pkill fuzzel || { s=$(cliphist list | fuzzel --match-mode fzf --dmenu); [ -z "$s" ] && exit 0; case "$s" in [0-9]*[[:space:]]*) printf "%s" "$s" | cliphist decode | wl-copy ;; *) r=$(printf "%s\n" "${s#=}" | bc -l | sed "/\./ s/\.\{0,1\}0\{1,\}$//") && printf "%s\n" "$r" | fuzzel --dmenu -p "= " >/dev/null && printf "%s" "$r" | wl-copy ;; esac; }'
+
 # bindsym $mod+Shift+c exec hyprpicker -a
 # forgot whats that
 
