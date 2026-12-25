@@ -1,0 +1,140 @@
+/* ~/.config/waybar/style.css
+ * Palette = the Material-style blue-grey from your old Hyprland borders/wallpaper
+ * (#101418 surface, #42474e outline). Three translucent "islands"; SwayFX blurs
+ * them via the layer_effects "waybar" block in the sway config. */
+
+@import "colors.css";
+@define-color surface     rgba(16, 20, 24, 0.70);
+@define-color outline     rgba(66, 71, 78, 0.60);
+@define-color on_surface  #e0e2e8;
+@define-color on_variant  #c2c7cf;
+/*@define-color primary     #a0cafd;
+@define-color on_primary  #003258;
+@define-color error       #ffb4ab;
+@define-color on_error    #690005;
+@define-color warning     #ffd89b;
+*/
+
+
+* {
+/*    font-family: "Rubik", "Noto Sans", "Symbols Nerd Font", "JetBrainsMono Nerd Font", sans-serif; */
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 13px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background: transparent;
+    color: @on_surface;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    background: @surface;
+    border: 1px solid @outline;
+    border-radius: 18px;
+    padding: 0 6px;
+}
+
+/* ---- workspaces ---- */
+#workspaces button {
+    padding: 0 10px;
+    margin: 4px 2px;
+    border-radius: 14px;
+    color: @on_variant;
+    background: transparent;
+    transition: all 150ms ease-out;
+}
+#workspaces button:hover {
+    background: alpha(@primary, 0.15);
+    color: @on_surface;
+}
+#workspaces button.focused {
+    background: @primary;
+    color: @on_primary;
+}
+#workspaces button.urgent {
+    background: @error;
+    color: @on_error;
+}
+
+#mode {
+    padding: 0 10px;
+    color: @error;
+    font-weight: bold;
+}
+
+#window {
+    padding: 0 10px;
+    color: @on_variant;
+}
+
+#clock {
+    padding: 0 14px;
+}
+
+/* ---- right-hand status modules ---- */
+#tray,
+#language,
+#pulseaudio,
+#backlight,
+#network,
+#bluetooth,
+#battery,
+#cpu,
+#memory,
+#custom-notification,
+#custom-power {
+    /* padding: 0 9px; */
+    padding: 0 4px;
+}
+
+#pulseaudio.muted,
+#network.disconnected,
+#bluetooth.off {
+    color: alpha(@on_surface, 0.5);
+}
+
+#battery.warning:not(.charging) {
+    color: @warning;
+}
+#battery.critical:not(.charging) {
+    color: @error;
+}
+
+#custom-power:hover {
+    color: @error;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+}
+
+#custom-warp.connected {
+    color: #50fa7b;
+}
+
+#custom-warp.disconnected {
+    color: #ff5555;
+}
+
+#custom-warp.unknown {
+    color: #f1fa8c;
+}
+
+tooltip {
+    background: rgba(16, 20, 24, 0.92);
+    border: 1px solid @outline;
+    border-radius: 12px;
+}
+tooltip label {
+    color: @on_surface;
+}
