@@ -529,9 +529,9 @@ autocmd BufWinEnter * if getcmdwintype() == '' && exists('t:NERDTreeBufName') ==
 augroup ExplorerStartup
     autocmd!
     autocmd StdinReadPre * let s:std_in = 1
-    autocmd VimEnter * if !exists('s:std_in') && v:this_session ==# '' |
-                \ if <SID>OpenFileOrExplorer(
-                \     argc() == 1 ? argv(0) : getcwd()) |
+    autocmd VimEnter * if !exists('s:std_in') && v:this_session ==# ''
+                \ && argc() == 1 && isdirectory(argv(0)) |
+                \ if <SID>OpenFileOrExplorer(argv(0)) |
                 \     wincmd p | enew | wincmd p |
                 \ endif |
                 \ endif
@@ -583,8 +583,9 @@ let g:NERDTreeHijackNetrw = 0
 let g:netrw_liststyle = 3
 let g:netrw_banner = 0
 let g:netrw_winsize = 20
-let s:large_dir_threshold = 100
+let s:large_dir_threshold = 200
 let s:dir_entry_count = 0
+let g:netrw_mousemaps = 0
 
 """ Function to open the thing
 function! s:CountDirEntry(name) abort
@@ -623,6 +624,9 @@ function! s:OpenFileOrExplorer(...)
         else
             execute 'NERDTree '.fnameescape(a:1)
         endif
+    else
+        execute 'edit '.fnameescape(a:1)
+        return 0
     endif
     return 1
 endfunction
