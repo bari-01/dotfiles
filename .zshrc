@@ -28,11 +28,16 @@ zinit light-mode for \
 
 ### End of Zinit's installer chunk
 
-# Load core OMZ plugins
-zinit ice depth=1 lucid wait
-zinit light zsh-users/zsh-autosuggestions
+zinit ice depth=1
 zinit light romkatv/powerlevel10k
+
+zinit ice depth=1 wait lucid atload'_zsh_autosuggest_start'
+zinit light zsh-users/zsh-autosuggestions
+
+zinit ice depth=1 lucid
 zinit light zdharma-continuum/fast-syntax-highlighting
+
+zinit ice depth=1 lucid
 zinit light bari-01/zsh-autocomplete
 # needed to fork it since autocomplete broke autosuggestions compatibility
 # upstream
@@ -47,8 +52,10 @@ zstyle ':completion:*' matcher-list \
     'r:|[._-]=* r:|=*' \
     'l:|=* r:|=*'
 
+setopt GLOB_COMPLETE
+
 #zstyle ':autocomplete:*' accept-exact '*(N)'
-zstyle ':autocomplete:*' auto-select yeso
+zstyle ':autocomplete:*' auto-select yes
 zstyle ':autocomplete:*' insert-unambiguous yes
 #bindkey -M menuselect '^M' .accept-line
 #
@@ -61,7 +68,6 @@ zstyle ':autocomplete:*' insert-unambiguous yes
 #zinit ice atload"echo 'Git plugin loaded'" lucid
 #zinit snippet OMZP::git
 
-# 1. Enable prompt substitution (crucial for dynamic prompts)
 setopt promptsubst
 
 #source ~/.config/zshrc.d/dots-hyprland.zsh
@@ -76,12 +82,18 @@ HISTSIZE=100000
 SAVEHIST=100000
 setopt appendhistory sharehistory inc_append_history hist_ignore_dups hist_ignore_space
 
+ZSH_AUTOSUGGEST_STRATEGY=(match_prev_cmd history completion)
+#ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#8a8a8a"
+
 autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey '^Xe' edit-command-line
+bindkey '^X*' expand-word
 
+zle -A forward-char forward-char-orig
 bindkey -M viins '^F' forward-word
-bindkey -M viins '^[[1;5C' forward-char
+bindkey '^[[1;5C' forward-char-orig
+bindkey -M viins "^[[1;5D" backward-word
 WORDCHARS='*?_[]~=&;!#$%^(){}<>'
 
 #autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
@@ -89,6 +101,19 @@ WORDCHARS='*?_[]~=&;!#$%^(){}<>'
 #zle -N down-line-or-beginning-search
 #bindkey '^[[A' up-line-or-beginning-search # Up arrow
 #bindkey '^[[B' down-line-or-beginning-search # Down arrow
+#[[ -n "${terminfo[kcuu1]}" ]] && bindkey "${terminfo[kcuu1]}" up-line-or-beginning-search
+#[[ -n "${terminfo[kcud1]}" ]] && bindkey "${terminfo[kcud1]}" down-line-or-beginning-search
+
+bindkey -M menuselect              '^I'         menu-complete
+bindkey -M menuselect "$terminfo[kcbt]" reverse-menu-complete
+
+bindkey -M menuselect  '^[[D' .backward-char  '^[OD' .backward-char
+bindkey -M menuselect  '^[[C'  .forward-char  '^[OC'  .forward-char
+bindkey -M menuselect '^[[H' .beginning-of-line
+bindkey -M menuselect '^[[H' .end-of-line
+
+bindkey -M menuselect '^M' .accept-line
+
 source <(fzf --zsh)
 
 # Bind Up/Down to fzf history search
@@ -108,10 +133,56 @@ bindkey '^?' backward-delete-char
 
 # block cursor????
 #echo -ne "\e[2 q"
-zle_highlight=(paste:underline) # remove flashbang, hiding cursor
+zle_highlight=(
+    region:standout
+    special:standout
+    suffix:bold
+    isearch:underline
+    paste:underline # remove flashbang, hiding cursor
+)
 
-export PATH="/home/a/.local/bin:$PATH"
+export PATH="/home/a/.local/bin:/home/a/.config/emacs/bin:$PATH"
 alias ls="eza -a --icons always"
+
+#alias f='eval $(thefuck !!)'
+f() {
+    unfunction f
+    eval "$(thefuck --alias f)"
+    f "$@"
+}
+[[ -r "$HOME/.profile" ]] && source "$HOME/.profile"
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# pnpm
+export PNPM_HOME="/home/a/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+
+ftlch() {
+    [[ -z "$1" ]] && return 1
+    #hyprctl dispatch "hl.dsp.exec_cmd('${$(whence -c "$1"):A}', { float = true })"
+    local skip=${FTLCH_SKIP:-0}
+    swaymsg -t subscribe -m '["window"]' |
+    while IFS= read -r event; do
+        [[ $(jq -r '.change' <<< "$event") == "new" ]] || continue
+        if (( skip > 0 )); then
+            ((skip--))
+            continue
+        fi
+        local pid
+        pid=$(jq -r '.container.pid // empty' <<< "$event")
+        [[ -z "$pid" ]] && continue
+        swaymsg "[pid=\"$pid\"] floating enable, resize set 60 ppt 65 ppt, move position center"
+        break
+    done &
+    local watcher=$!
+    "$@" 
+    wait "$watcher"
+}
+
+typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet
